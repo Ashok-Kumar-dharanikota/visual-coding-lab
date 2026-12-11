@@ -1,6 +1,6 @@
 # Visual Coding Environment
 
-A Scratch-style learning project. Build a script by snapping blocks together, press **Play**, and watch your sprites follow the instructions on the stage.
+Think of each sprite as having its own recipe. Snap together blocks like “move 10 steps” or “say hello,” then press **Play** to see each sprite follow its recipe on the stage. If two sprites bump into each other, they trade the instructions they still have left to do, and their block stacks swap in the editor. **Reset stage** gives each sprite back its pre-swap script and returns it to the starting spot you set.
 
 The app uses React and TypeScript for the interface and playback, Blockly for the block editor, Tailwind CSS for the app styling, and Vite for local development and builds.
 
@@ -8,12 +8,12 @@ The app uses React and TypeScript for the interface and playback, Blockly for th
 
 Use Node.js 22.20 or newer and npm. From the project folder:
 
-```powershell
-npm.cmd ci
-npm.cmd run dev
+```sh
+npm ci
+npm run dev
 ```
 
-Open the local URL printed by Vite. On macOS or Linux, use npm instead of npm.cmd.
+Open the local URL printed by Vite. If Windows PowerShell blocks `npm.ps1`, use `npm.cmd` instead of `npm` in these commands.
 
 ## Try the collision demo
 
@@ -55,10 +55,10 @@ The app runs in the browser with no backend. Changes are kept while the page is 
 
 ## Checks
 
-```powershell
-npm.cmd test
-npm.cmd run lint
-npm.cmd run build
+```sh
+npm test
+npm run lint
+npm run build
 ```
 
 The tests cover motion, nested repeats, timed bubbles, stage placement, collision swaps, and reset behavior.
