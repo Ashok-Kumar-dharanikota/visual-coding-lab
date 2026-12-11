@@ -59,12 +59,6 @@ export default function App() {
           addSprite={addSprite}
         />
       </div>
-      <p className="mt-3.75 text-[.84rem] leading-normal text-[#405954]">
-        <strong>Try a collision:</strong> Press Play to run both sample scripts.
-        Touching sprites trade what's left to run and exchange their block
-        stacks. The arrow follows the direction of travel. Reset stage restores
-        the scripts from before the swaps.
-      </p>
     </main>
   );
 }

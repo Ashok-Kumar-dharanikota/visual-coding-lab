@@ -21,6 +21,16 @@ Open the local URL printed by Vite. If Windows PowerShell blocks `npm.ps1`, use 
 2. When they touch, they trade the instructions they have left to run and move apart. The stage shows the swap count. Select each sprite to inspect its exchanged blocks.
 3. Choose **Reset stage**, then **Play** again. Reset restores the scripts from before the swaps and returns the sprites to their starting positions. If you drag a sprite before playing, the new starting position is kept.
 
+### What the workflow looks like
+
+**Before Play:** Pip’s blocks are on the left. Pip and Dot are at their starting spots on the right.
+
+![The editor showing Pip’s blocks and the stage showing both sprites at the start](docs/images/workflow-ready.png)
+
+**After the collision:** The stage reports one swap, the sprites turn away from each other, and the editor shows the exchanged blocks.
+
+![The stage after a collision, with one swap and the exchanged blocks in the editor](docs/images/workflow-collision.png)
+
 ## Build your own animation
 
 1. Choose **Add sprite**. The new sprite starts with an empty script.
