@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Segoe UI", system-ui, sans-serif;
+  --color-lab-page: #eaf0ee;
+  --color-lab-ink: #172b37;
+  --color-lab-muted: #486460;
+  --color-lab-secondary: #465e66;
+  --color-lab-panel: #cedbd8;
+  --color-lab-badge: #eaf3ef;
+  --color-lab-forest: #234e47;
+  --color-lab-button: #cbd9d9;
+  --color-lab-control: #203742;
+  --color-lab-hover: #eef6f5;
+  --color-lab-hover-border: #92b1b0;
+  --color-lab-play: #17564e;
+  --color-lab-play-hover: #216e62;
+  --color-lab-focus: #0d716e;
+  --color-lab-workspace: #f8fafc;
+  --color-lab-workspace-border: #d9e2e6;
+  --color-lab-toolbox: #edf2f5;
+  --color-lab-stage-border: #c8dbdb;
+  --color-lab-bubble-border: #a4b9bd;
+  --color-lab-bubble-text: #263b48;
+}
