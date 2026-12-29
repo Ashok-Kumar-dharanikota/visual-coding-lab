@@ -1,7 +1,8 @@
-import BlocklyEditor from "./BlocklyEditor.tsx";
+import { PanelHeader } from "@/shared/components/PanelHeader";
 import { SpriteSwatch } from "@/shared/components/SpriteSwatch";
 import type { Sprite } from "@/features/project/sprites";
 import { Text, View } from "@/shared/tw";
+import BlocklyEditor from "./BlocklyEditor.tsx";
 
 type Props = {
   selected: Pick<Sprite, "id" | "name" | "color">;
@@ -34,28 +35,19 @@ export function EditorPanel({
           : "rounded-2xl border border-lab-panel bg-white p-4"
       }
     >
-      <View
-        className={
-          compact
-            ? "mb-2 flex-row items-center justify-between gap-2 px-1"
-            : "mb-3 flex-row items-center justify-between gap-2"
+      <PanelHeader
+        eyebrow="01 / BLOCKS"
+        title="Script workspace"
+        compact={compact}
+        right={
+          <View className="flex-row items-center gap-1.5 rounded-full bg-lab-badge px-3 py-1.5">
+            <SpriteSwatch color={selected.color} />
+            <Text className="text-xs font-semibold text-lab-forest">
+              {selected.name}
+            </Text>
+          </View>
         }
-      >
-        <View>
-          <Text className="mb-0.5 text-[11px] font-bold tracking-widest text-lab-muted">
-            01 / BLOCKS
-          </Text>
-          <Text className={compact ? "text-lg font-bold text-lab-ink" : "text-xl font-bold text-lab-ink"}>
-            Script workspace
-          </Text>
-        </View>
-        <View className="flex-row items-center gap-1.5 rounded-full bg-lab-badge px-3 py-1.5">
-          <SpriteSwatch color={selected.color} />
-          <Text className="text-xs font-semibold text-lab-forest">
-            {selected.name}
-          </Text>
-        </View>
-      </View>
+      />
 
       {!compact ? (
         <Text className="mb-3 text-xs leading-5 text-lab-secondary">

@@ -1,18 +1,11 @@
-import { STAGE } from "../simulation/constants.ts";
 import type { SpriteFrame } from "../simulation/types.ts";
+import { getBubblePosition } from "../utils/bubblePosition.ts";
 import { Text, View } from "@/shared/tw";
 
 export function SpriteBubble({ frame }: { frame: SpriteFrame }) {
   if (!frame.bubble) return null;
 
-  const leftPct = Math.min(
-    76,
-    Math.max(24, 50 + (frame.x / STAGE.width) * 100),
-  );
-  const bottomPct = Math.min(
-    86,
-    Math.max(22, 50 + (frame.y / STAGE.height) * 100 + 8),
-  );
+  const { leftPct, bottomPct } = getBubblePosition(frame);
   const isThink = frame.bubble.kind === "think";
 
   return (

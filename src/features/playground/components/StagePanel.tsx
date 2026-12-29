@@ -1,9 +1,11 @@
+import { PanelHeader } from "@/shared/components/PanelHeader";
+import type { Sprite } from "@/features/project/sprites";
+import { Text, View } from "@/shared/tw";
 import type { Position } from "../simulation/stagePosition.ts";
 import type { SpriteFrame } from "../simulation/types.ts";
-import type { Sprite } from "@/features/project/sprites";
+import { PlaybackControls } from "./PlaybackControls.tsx";
 import { SpriteList } from "./SpriteList.tsx";
 import { StageCanvas } from "./StageCanvas.tsx";
-import { Pressable, Text, View } from "@/shared/tw";
 
 type Props = {
   sprites: Sprite[];
@@ -47,19 +49,17 @@ export function StagePanel({
 
   return (
     <View className="rounded-2xl border border-lab-panel bg-white p-4">
-      <View className="mb-3 flex-row items-center justify-between gap-2">
-        <View>
-          <Text className="mb-0.5 text-[11px] font-bold tracking-widest text-lab-muted">
-            02 / PLAYGROUND
-          </Text>
-          <Text className="text-xl font-bold text-lab-ink">Stage</Text>
-        </View>
-        <View className="rounded-full bg-lab-badge px-3 py-1.5">
-          <Text className="text-xs font-semibold text-lab-forest">
-            {swaps} {swaps === 1 ? "swap" : "swaps"}
-          </Text>
-        </View>
-      </View>
+      <PanelHeader
+        eyebrow="02 / PLAYGROUND"
+        title="Stage"
+        right={
+          <View className="rounded-full bg-lab-badge px-3 py-1.5">
+            <Text className="text-xs font-semibold text-lab-forest">
+              {swaps} {swaps === 1 ? "swap" : "swaps"}
+            </Text>
+          </View>
+        }
+      />
 
       <StageCanvas
         sprites={sprites}
@@ -74,36 +74,13 @@ export function StagePanel({
         Drag sprites before Play to set their starting positions.
       </Text>
 
-      <View className="flex-row flex-wrap gap-2 pt-3">
-        <Pressable
-          onPress={play}
-          disabled={running || !ready}
-          className={`rounded-lg border border-lab-play bg-lab-play px-3.5 py-2 active:bg-lab-play-hover ${
-            running || !ready ? "opacity-55" : ""
-          }`}
-        >
-          <Text className="text-sm font-semibold text-white">▶ Play</Text>
-        </Pressable>
-
-        <Pressable
-          onPress={stop}
-          disabled={!running}
-          className={`rounded-lg border border-lab-button bg-white px-3.5 py-2 active:bg-lab-hover ${
-            !running ? "opacity-55" : ""
-          }`}
-        >
-          <Text className="text-sm font-semibold text-lab-control">Stop</Text>
-        </Pressable>
-
-        <Pressable
-          onPress={reset}
-          className="rounded-lg border border-lab-button bg-white px-3.5 py-2 active:bg-lab-hover"
-        >
-          <Text className="text-sm font-semibold text-lab-control">
-            Reset stage
-          </Text>
-        </Pressable>
-      </View>
+      <PlaybackControls
+        ready={ready}
+        running={running}
+        play={play}
+        stop={stop}
+        reset={reset}
+      />
 
       <Text className="mt-2.5 text-sm font-semibold text-[#285950]">
         {status}
