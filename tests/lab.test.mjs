@@ -10,7 +10,7 @@ import {
 } from "../src/domain/playback/stagePosition.ts";
 import { createPlayback } from "../src/domain/playback/createPlayback.ts";
 import { STEP_MS } from "../src/domain/playback/constants.ts";
-import { compileSaved } from "../src/editor/blockly/compileWorkspace.ts";
+import { compileState } from "../src/editor/blockly/compileState.ts";
 import { demoBlocks } from "../src/editor/blockly/demoBlocks.ts";
 
 function run(sim, limit = 1000) {
@@ -63,8 +63,8 @@ test("the opposing demo compiles and bounces by swapping unfinished scripts", ()
   const leftBefore = JSON.stringify(left);
   const rightBefore = JSON.stringify(right);
   const sim = createPlayback([
-    sprite("left", -105, compileSaved(left)),
-    sprite("right", 105, compileSaved(right)),
+    sprite("left", -105, compileState(left)),
+    sprite("right", 105, compileState(right)),
   ]);
   const result = run(sim);
   assert.equal(result.swapCount, 1);
@@ -130,7 +130,47 @@ test("reset restores pre-swap scripts across multiple runs without changing unto
 });
 
 test("an empty workspace compiles to no actions and does not animate", () => {
-  const sim = createPlayback([sprite("empty", 0, compileSaved({}))]);
+  const sim = createPlayback([sprite("empty", 0, compileState({}))]);
   assert.equal(sim.frame().active, false);
   assert.equal(sim.tick(30).swapCount, 0);
+});
+
+test("compileState handles nested repeats, disabled blocks, and visual top-block ordering", () => {
+  const commands = compileState({
+    blocks: {
+      blocks: [
+        {
+          type: "lab_say",
+          x: 0,
+          y: 120,
+          fields: { TEXT: "After", SECONDS: 1 },
+        },
+        {
+          type: "lab_repeat",
+          x: 0,
+          y: 10,
+          fields: { TIMES: 2 },
+          inputs: {
+            BODY: {
+              block: {
+                type: "lab_move",
+                fields: { STEPS: 5 },
+                next: {
+                  block: {
+                    type: "lab_turn",
+                    enabled: false,
+                    fields: { DEGREES: 90 },
+                  },
+                },
+              },
+            },
+          },
+        },
+      ],
+    },
+  });
+  assert.deepEqual(commands, [
+    { kind: "repeat", times: 2, body: [{ kind: "move", steps: 5 }] },
+    { kind: "say", text: "After", seconds: 1 },
+  ]);
 });

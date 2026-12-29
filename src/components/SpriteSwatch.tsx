@@ -1,11 +1,10 @@
-import type { CSSProperties } from "react";
+import { View } from "@/tw";
 
 export function SpriteSwatch({ color }: { color: string }) {
   return (
-    <span
-      aria-hidden="true"
-      className="inline-block size-2.25 shrink-0 rounded-full bg-(--sprite-color)"
-      style={{ "--sprite-color": color } as CSSProperties}
+    <View
+      className="h-2.5 w-2.5 rounded-full"
+      style={{ backgroundColor: color }}
     />
   );
 }
