@@ -2,7 +2,14 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import * as Blockly from "blockly";
-import { toolbox } from "../editor/blockly/definitions.ts";
+import { toolbox } from "../blockly/definitions.ts";
+import {
+  attachTrashHandler,
+  buildBlocklyStyles,
+  clearTrash,
+  isDeletableSelectedBlock,
+  parseState,
+} from "../blockly/workspaceHelpers.ts";
 
 export interface BlocklyEditorProps {
   spriteId: string;
@@ -16,15 +23,6 @@ export interface BlocklyEditorProps {
   onStateChange: (spriteId: string, stateJson: string) => Promise<void>;
   onReady?: () => Promise<void>;
   dom?: import("expo/dom").DOMProps;
-}
-
-function parseState(json: string): Record<string, unknown> {
-  try {
-    const parsed = JSON.parse(json);
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch {
-    return {};
-  }
 }
 
 export default function BlocklyEditor({
@@ -53,12 +51,6 @@ export default function BlocklyEditor({
   onStateChangeRef.current = onStateChange;
   onReadyRef.current = onReady;
 
-  function clearTrash(ws: Blockly.WorkspaceSvg) {
-    ws.trashcan?.emptyContents();
-    ws.trashcan?.closeFlyout();
-  }
-
-  // Inject Blockly once on mount (re-inject if layout orientation changes between compact mobile and desktop).
   useEffect(() => {
     const node = hostRef.current;
     if (!node) return;
@@ -90,7 +82,6 @@ export default function BlocklyEditor({
     }
 
     workspaceRef.current = ws;
-
     isLoadingRef.current = true;
     try {
       Blockly.serialization.workspaces.load(parseState(initialStateJson), ws, {
@@ -108,11 +99,8 @@ export default function BlocklyEditor({
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;
     const handleChange = (event: Blockly.Events.Abstract) => {
       if (event.type === Blockly.Events.SELECTED) {
-        const selected = Blockly.common.getSelected();
         setHasSelectedBlock(
-          selected instanceof Blockly.BlockSvg &&
-            !selected.isInFlyout &&
-            selected.isDeletable(),
+          isDeletableSelectedBlock(Blockly.common.getSelected()),
         );
       }
       if (event.type === Blockly.Events.BLOCK_DELETE) {
@@ -131,84 +119,34 @@ export default function BlocklyEditor({
     };
     ws.addChangeListener(handleChange);
 
-    // On mobile (compact), tapping the bin deletes ONLY the currently selected block permanently
-    // (preserving any blocks snapped inside a Repeat's BODY or attached after it).
-    // On web (!compact), users drag blocks into the bin (which also deletes permanently via maxTrashcanContents: 0).
-    const trashNode = node.querySelector(".blocklyTrash");
-    let lastTrashTapAt = 0;
-    const handleTrashTap = (e: Event) => {
-      e.stopPropagation();
-      e.preventDefault();
-      if (!compact) {
-        clearTrash(ws);
-        return;
-      }
-      const now = Date.now();
-      if (now - lastTrashTapAt < 250) return;
-      lastTrashTapAt = now;
+    const detachTrash = attachTrashHandler(node, ws, compact, (json) => {
+      setHasSelectedBlock(false);
+      void onStateChangeRef.current(activeSpriteRef.current, json);
+    });
 
-      const selected = Blockly.common.getSelected();
-      if (
-        selected instanceof Blockly.BlockSvg &&
-        !selected.isInFlyout &&
-        selected.isDeletable()
-      ) {
-        const origin = selected.getRelativeToSurfaceXY();
-        // Detach any inner statement stack (e.g. Repeat's BODY) so deleting the wrapper
-        // does not wipe out the blocks inside it.
-        const bodyBlock = selected.getInputTargetBlock("BODY");
-        if (bodyBlock) {
-          bodyBlock.unplug(false);
-          if (bodyBlock instanceof Blockly.BlockSvg) {
-            bodyBlock.moveTo(
-              new Blockly.utils.Coordinate(origin.x + 12, origin.y + 12),
-            );
-          }
-        }
-        // Delete only the selected block and heal previous <-> next connections.
-        selected.dispose(true, false);
-        clearTrash(ws);
-        setHasSelectedBlock(false);
-        const json = JSON.stringify(Blockly.serialization.workspaces.save(ws));
-        void onStateChangeRef.current(activeSpriteRef.current, json);
-      } else {
-        clearTrash(ws);
-      }
-    };
-    trashNode?.addEventListener("pointerdown", handleTrashTap, true);
-    trashNode?.addEventListener("click", handleTrashTap, true);
-
-    const relayout = () => {
-      Blockly.svgResize(ws);
-      ws.scrollCenter();
-    };
     const resizeObserver =
       typeof ResizeObserver !== "undefined"
         ? new ResizeObserver(() => Blockly.svgResize(ws))
         : null;
     resizeObserver?.observe(node);
-    const raf = requestAnimationFrame(relayout);
-
-    if (onReadyRef.current) {
-      void onReadyRef.current();
-    }
+    const raf = requestAnimationFrame(() => {
+      Blockly.svgResize(ws);
+      ws.scrollCenter();
+    });
+    if (onReadyRef.current) void onReadyRef.current();
 
     return () => {
       cancelAnimationFrame(raf);
       if (debounceTimer) clearTimeout(debounceTimer);
-      trashNode?.removeEventListener("pointerdown", handleTrashTap, true);
-      trashNode?.removeEventListener("click", handleTrashTap, true);
+      detachTrash();
       resizeObserver?.disconnect();
       ws.removeChangeListener(handleChange);
       ws.dispose();
-      if (workspaceRef.current === ws) {
-        workspaceRef.current = null;
-      }
+      if (workspaceRef.current === ws) workspaceRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [compact]);
 
-  // Re-measure and re-center Blockly whenever the tab becomes visible or height changes.
   useEffect(() => {
     const ws = workspaceRef.current;
     if (!ws || !visible) return;
@@ -219,7 +157,6 @@ export default function BlocklyEditor({
     return () => cancelAnimationFrame(raf);
   }, [visible, workspaceHeight]);
 
-  // Reload workspace when the active sprite or revision changes (switch, swap, reset).
   useEffect(() => {
     const ws = workspaceRef.current;
     if (!ws) return;
@@ -260,45 +197,11 @@ export default function BlocklyEditor({
         WebkitUserSelect: "none",
       }}
     >
-      <style>{`
-        .blocklyToolboxDiv {
-          background-color: #edf2f5 !important;
-          border-bottom: 1px solid #d9e2e6;
-        }
-        .blocklyTreeRow {
-          padding: 6px 10px !important;
-          min-height: 36px;
-          display: flex;
-          align-items: center;
-          border-radius: 8px;
-          margin: 2px 4px;
-        }
-        .blocklyTreeLabel {
-          font-family: system-ui, -apple-system, sans-serif !important;
-          font-size: ${compact ? "13px" : "14px"} !important;
-          font-weight: 600 !important;
-        }
-        .blocklyFlyoutBackground {
-          fill: #f1f5f9 !important;
-          fill-opacity: 0.96 !important;
-        }
-        ${
-          compact && hasSelectedBlock
-            ? `.blocklyTrash {
-                filter: drop-shadow(0 0 6px rgba(185, 28, 28, 0.7));
-                opacity: 1 !important;
-              }`
-            : ""
-        }
-      `}</style>
+      <style>{buildBlocklyStyles(compact, hasSelectedBlock)}</style>
       <div
         ref={hostRef}
         aria-label={`${spriteName} blocks`}
-        style={{
-          position: "absolute",
-          inset: 0,
-          touchAction: "none",
-        }}
+        style={{ position: "absolute", inset: 0, touchAction: "none" }}
       />
       {initError ? (
         <div

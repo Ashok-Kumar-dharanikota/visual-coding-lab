@@ -1,4 +1,4 @@
-import { clamp, rad } from "../../utils/math.ts";
+import { clamp, rad } from "../../../shared/utils/math.ts";
 import { STAGE, STEP_MS } from "./constants.ts";
 import type { Action, Actor, Command, Program } from "./types.ts";
 

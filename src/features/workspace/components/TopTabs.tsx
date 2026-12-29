@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from "@/tw";
+import { Pressable, Text, View } from "@/shared/tw";
 
 export type LabTab = "playground" | "blocks";
 

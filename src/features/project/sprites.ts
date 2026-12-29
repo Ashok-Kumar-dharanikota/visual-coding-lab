@@ -1,6 +1,6 @@
 import { demoBlocks } from "../editor/blockly/demoBlocks.ts";
 import type { BlockState } from "../editor/blockly/types.ts";
-import type { Pose, SpriteFrame } from "../domain/playback/types.ts";
+import type { Pose, SpriteFrame } from "../playground/simulation/types.ts";
 
 export type Sprite = Pose & {
   id: string;

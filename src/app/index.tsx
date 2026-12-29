@@ -1,20 +1,22 @@
 import React, { useState } from "react";
 import { useWindowDimensions } from "react-native";
-import { EditorPanel } from "@/components/EditorPanel";
-import { StagePanel } from "@/components/StagePanel";
-import { TopTabs, type LabTab } from "@/components/TopTabs";
-import type { Position } from "@/domain/playback/stagePosition";
-import { useUniversalPlayback } from "@/hooks/useUniversalPlayback";
-import { useUniversalProject } from "@/hooks/useUniversalProject";
-import { SafeAreaView, ScrollView, Text, View } from "@/tw";
+import { EditorPanel } from "@/features/editor";
+import {
+  StagePanel,
+  useStagePlayback,
+  type Position,
+} from "@/features/playground";
+import { useSpriteProject } from "@/features/project";
+import { TopTabs, type LabTab } from "@/features/workspace";
+import { SafeAreaView, ScrollView, Text, View } from "@/shared/tw";
 
 export default function VisualCodingLabScreen() {
   const { width, height } = useWindowDimensions();
   const isWide = width >= 851;
   const [activeTab, setActiveTab] = useState<LabTab>("playground");
 
-  const project = useUniversalProject();
-  const playback = useUniversalPlayback(project.sprites);
+  const project = useSpriteProject();
+  const playback = useStagePlayback(project.sprites);
 
   function placeSprite(id: string, position: Position) {
     project.setStartPosition(id, position);

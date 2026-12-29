@@ -1,16 +1,12 @@
 import { useCallback, useRef, useState } from "react";
-import { compileState } from "../editor/blockly/compileState.ts";
-import type { BlockState } from "../editor/blockly/types.ts";
-import type { Position } from "../domain/playback/stagePosition.ts";
-import type { Swap } from "../domain/playback/types.ts";
-import {
-  exchangeScripts,
-  restoreScripts,
-} from "../project/scriptAssignments.ts";
-import { demo, makeSprite } from "../project/sprites.ts";
-import type { Sprite } from "../project/sprites.ts";
+import { compileState } from "@/features/editor/blockly/compileState";
+import type { BlockState } from "@/features/editor/blockly/types";
+import type { Position } from "@/features/playground/simulation/stagePosition";
+import type { Swap } from "@/features/playground/simulation/types";
+import { exchangeScripts, restoreScripts } from "../scriptAssignments.ts";
+import { demo, makeSprite, type Sprite } from "../sprites.ts";
 
-export function useUniversalProject() {
+export function useSpriteProject() {
   const [sprites, setSprites] = useState<Sprite[]>(demo);
   const [selected, setSelected] = useState<Sprite>(demo[0]);
   const [ready, setReady] = useState(false);

@@ -1,4 +1,4 @@
-import type { Swap } from "../domain/playback/types.ts";
+import type { Swap } from "../playground/simulation/types.ts";
 import type { BlockState } from "../editor/blockly/types.ts";
 
 type Scripts = Map<string, BlockState>;

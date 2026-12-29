@@ -1,7 +1,7 @@
 import BlocklyEditor from "./BlocklyEditor.tsx";
-import { SpriteSwatch } from "./SpriteSwatch.tsx";
-import type { Sprite } from "../project/sprites.ts";
-import { Text, View } from "@/tw";
+import { SpriteSwatch } from "@/shared/components/SpriteSwatch";
+import type { Sprite } from "@/features/project/sprites";
+import { Text, View } from "@/shared/tw";
 
 type Props = {
   selected: Pick<Sprite, "id" | "name" | "color">;

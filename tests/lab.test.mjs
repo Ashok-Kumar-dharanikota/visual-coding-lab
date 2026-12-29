@@ -3,15 +3,15 @@ import assert from "node:assert/strict";
 import {
   exchangeScripts,
   restoreScripts,
-} from "../src/project/scriptAssignments.ts";
+} from "../src/features/project/scriptAssignments.ts";
 import {
   boundPosition,
   stagePoint,
-} from "../src/domain/playback/stagePosition.ts";
-import { createPlayback } from "../src/domain/playback/createPlayback.ts";
-import { STEP_MS } from "../src/domain/playback/constants.ts";
-import { compileState } from "../src/editor/blockly/compileState.ts";
-import { demoBlocks } from "../src/editor/blockly/demoBlocks.ts";
+} from "../src/features/playground/simulation/stagePosition.ts";
+import { createPlayback } from "../src/features/playground/simulation/createPlayback.ts";
+import { STEP_MS } from "../src/features/playground/simulation/constants.ts";
+import { compileState } from "../src/features/editor/blockly/compileState.ts";
+import { demoBlocks } from "../src/features/editor/blockly/demoBlocks.ts";
 
 function run(sim, limit = 1000) {
   for (let n = 0; n < limit && sim.frame().active; n++) sim.tick(STEP_MS);

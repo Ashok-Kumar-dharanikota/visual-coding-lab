@@ -1,7 +1,7 @@
 import * as Blockly from "blockly";
 import "./definitions.ts";
 import type { BlockState } from "./types.ts";
-import type { Command } from "../../domain/playback/types.ts";
+import type { Command } from "@/features/playground/simulation/types";
 
 export function compileWorkspace(workspace: Blockly.Workspace): Command[] {
   const numeric = (block: Blockly.Block, field: string) => {

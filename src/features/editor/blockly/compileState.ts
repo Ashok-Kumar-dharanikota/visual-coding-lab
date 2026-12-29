@@ -1,4 +1,4 @@
-import type { Command } from "../../domain/playback/types.ts";
+import type { Command } from "../../playground/simulation/types.ts";
 import type { BlockState } from "./types.ts";
 
 interface SerializedBlock {

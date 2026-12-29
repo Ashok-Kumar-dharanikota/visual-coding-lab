@@ -1,4 +1,4 @@
-import { View } from "@/tw";
+import { View } from "@/shared/tw";
 
 export function SpriteSwatch({ color }: { color: string }) {
   return (

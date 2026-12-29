@@ -1,8 +1,8 @@
-import { SpriteSwatch } from "./SpriteSwatch.tsx";
-import type { SpriteFrame } from "../domain/playback/types.ts";
-import type { Sprite } from "../project/sprites.ts";
-import { round as label } from "../utils/math.ts";
-import { Pressable, Text, View } from "@/tw";
+import { SpriteSwatch } from "@/shared/components/SpriteSwatch";
+import type { SpriteFrame } from "../simulation/types.ts";
+import type { Sprite } from "@/features/project/sprites";
+import { round as label } from "@/shared/utils/math";
+import { Pressable, Text, View } from "@/shared/tw";
 
 type Props = {
   sprites: Sprite[];

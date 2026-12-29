@@ -1,5 +1,5 @@
 import { STAGE } from "./constants.ts";
-import { clamp } from "../../utils/math.ts";
+import { clamp } from "../../../shared/utils/math.ts";
 
 export type Position = { x: number; y: number };
 

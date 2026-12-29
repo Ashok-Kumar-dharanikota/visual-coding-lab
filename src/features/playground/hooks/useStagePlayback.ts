@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { createPlayback } from "../domain/playback/createPlayback.ts";
-import type { Position } from "../domain/playback/stagePosition.ts";
-import type { Start, Swap } from "../domain/playback/types.ts";
-import { initialFrames } from "../project/sprites.ts";
-import type { Sprite } from "../project/sprites.ts";
+import { createPlayback } from "../simulation/createPlayback.ts";
+import type { Position } from "../simulation/stagePosition.ts";
+import type { Start, Swap } from "../simulation/types.ts";
+import { initialFrames, type Sprite } from "@/features/project/sprites";
 
 type Run = Start & { name: string };
 
-export function useUniversalPlayback(sprites: Sprite[]) {
+export function useStagePlayback(sprites: Sprite[]) {
   const [frames, setFrames] = useState(() => initialFrames(sprites));
   const [running, setRunning] = useState(false);
   const [status, setStatus] = useState("Ready to play");

@@ -1,9 +1,9 @@
-import type { Position } from "../domain/playback/stagePosition.ts";
-import type { SpriteFrame } from "../domain/playback/types.ts";
-import type { Sprite } from "../project/sprites.ts";
+import type { Position } from "../simulation/stagePosition.ts";
+import type { SpriteFrame } from "../simulation/types.ts";
+import type { Sprite } from "@/features/project/sprites";
 import { SpriteList } from "./SpriteList.tsx";
 import { StageCanvas } from "./StageCanvas.tsx";
-import { Pressable, Text, View } from "@/tw";
+import { Pressable, Text, View } from "@/shared/tw";
 
 type Props = {
   sprites: Sprite[];
