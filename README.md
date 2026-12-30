@@ -1,56 +1,162 @@
-# Welcome to your Expo app 👋
+# Scratch Studio — Visual Coding Lab
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A Scratch-inspired visual programming environment built with **Expo**, **React Native**, **React Native Web**, **TypeScript**, **NativeWind**, **React Native Gesture Handler**, and **React Native Reanimated** for desktop browsers, Android, and iOS.
 
-## Get started
+> **Live Demo (Web):** [https://animation-editor.expo.app](https://animation-editor.expo.app)
+>
+> **EAS Hosting Dashboard:** [https://expo.dev/projects/6b5c306c-341a-4836-aa40-b7d9a4aef7c1/hosting/deployments](https://expo.dev/projects/6b5c306c-341a-4836-aa40-b7d9a4aef7c1/hosting/deployments)
+>
+> **Repository:** [https://github.com/Ashok-Kumar-dharanikota/visual-coding-lab](https://github.com/Ashok-Kumar-dharanikota/visual-coding-lab)
 
-1. Install dependencies
+---
 
-   ```bash
-   npm install
-   ```
+## Preview
 
-2. Start the app
+![Scratch Studio desktop editor showing Blocks palette, Workspace with nested Repeat and Say blocks, and Stage with Cat and Robot exchanging animations on collision](docs/screenshots/scratch-studio-editor.png)
 
-   ```bash
-   npx expo start
-   ```
+*Desktop three-panel layout: **Blocks** palette on the left, **Workspace** with editable nested `Repeat` / `Move` / `Say` blocks in the center, and the logical-coordinate **Stage** on the right displaying active speech/thought bubbles and the live collision swap counter (`1 swap`).*
 
-In the output, you'll find options to open the app in a
+---
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Features
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### Visual Block Categories
+- **Motion** — `Move N steps`, `Turn N degrees`, `Go to x, y`
+- **Looks** — `Say message for N seconds`, `Think message for N seconds`
+- **Control** — `Repeat N times` (supports nesting blocks and nested `Repeat` containers)
+- **Inline Editing** — Edit numeric and text parameters directly inside workspace blocks (supports negative steps like `-10`, decimals, and typographic minus normalization).
 
-## Get a fresh project
+### Drag-and-Drop Workspace
+- Drag blocks from the palette into the workspace or tap to add.
+- Reorder blocks, drop blocks into `Repeat` containers, move between nested `Repeat`s, and drag back out to root.
+- Prevents invalid recursive drops (moving a `Repeat` block inside itself or one of its descendants).
+- Live insertion indicator line, targeted drop-zone highlighting, category-colored drag previews, scroll locking during drags, and click-vs-drag protection.
+- Mouse dragging on web and long-press touch dragging on mobile.
 
-When you're ready, run:
+### Multiple Sprites & Interactive Stage
+- Create and select multiple sprites, each with its own independent block program.
+- Drag sprites directly on the Stage before playback (`Reset` returns sprites to editable start positions).
+- Scratch-style logical coordinate space (`480×360`, origin `(0, 0)` at center, `+Y` up, `90°` = right, `0°` = up, `-90°` = left, `180°` = down) scaled uniformly across desktop, tablet, and mobile viewports.
+- Default sprites both start at `direction: 90°` so `Move +10` moves right (`+X`) and `Move -10` moves left (`-X`).
+- Simultaneous multi-sprite execution driven by a single `requestAnimationFrame` clock with **Play**, **Stop**, and **Reset**.
 
-```bash
-npm run reset-project
+### Collision-Based Animation Swap (Hero Feature)
+- Continuously checks sprite pairs each frame using edge-to-edge logical hitboxes and swept segment collision detection (prevents fast or large-step sprites from tunneling through each other).
+- Exchanges each colliding sprite's **entire compiled animation from start to end** (all Motion, Looks, and expanded `Repeat` steps + heading), restarting both from step `0` at their collision contact positions.
+- Tracks active colliding pairs until they separate to prevent repeated swaps during continuous overlap, and re-arms automatically once separated.
+- Highlights colliding sprites with an amber ring, `"Collision! Animations swapped"` badge, and swap counter.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Palette["BlockPalette"] -->|"tap / drag"| DragCtx["BlockDragProvider<br/>(Gesture Handler)"]
+  DragCtx --> Reducer["editorReducer<br/>(Context + useReducer)"]
+  Workspace["Workspace & Block"] -->|"edit / reorder / remove"| Reducer
+  Reducer -->|"sprites + programs"| Playback["usePlayback<br/>(requestAnimationFrame)"]
+  Playback --> Compiler["interpreter.ts<br/>compileProgram"]
+  Compiler --> Anim["animation.ts<br/>advanceAllRuntimes"]
+  Anim --> Collision["collision.ts<br/>resolveCollisions"]
+  Collision --> Stage["Stage & SpriteView<br/>(logicalToScreen)"]
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+```text
+src/
+├── app/                         # Expo Router routes
+│   ├── _layout.tsx              # GestureHandlerRootView + EditorProvider
+│   ├── index.tsx                # Main editor screen
+│   └── +not-found.tsx           # Fallback route for unknown paths
+└── features/editor/
+    ├── components/
+    │   ├── EditorScreen.tsx     # Responsive desktop/mobile shell
+    │   ├── EditorHeader.tsx     # Title, sprite count, + Sprite action
+    │   ├── BlockPalette.tsx     # Category tabs and draggable palette blocks
+    │   ├── DraggableBlock.tsx   # Shared GestureDetector wrapper
+    │   ├── Block.tsx            # Inline editable numeric/text fields
+    │   ├── Workspace.tsx        # Drop zones, indicators, nested Repeat UI
+    │   ├── Stage.tsx            # Logical canvas, axes, selector, swap badge
+    │   ├── Sprite.tsx           # Draggable sprite, rotation, speech bubbles
+    │   └── PlaybackControls.tsx # Play / Stop / Reset controls
+    ├── hooks/
+    │   ├── use-editor.ts        # Editor state actions hook
+    │   ├── use-block-drag.tsx   # Cross-platform drag context & bounds tracking
+    │   └── use-playback.ts      # rAF loop, collision wiring, cancellation
+    ├── logic/                   # Pure engine modules (zero React deps)
+    │   ├── coordinates.ts       # Logical↔screen transforms, headings, clamping
+    │   ├── interpreter.ts       # Recursive Repeat compiler → flat step queue
+    │   ├── animation.ts         # Immutable runtime state & interpolation
+    │   ├── collision.ts         # Swept detection, hysteresis, full swap
+    │   └── __tests__/           # Unit tests (animation, collision)
+    ├── model/
+    │   ├── types.ts             # Discriminated unions for blocks & state
+    │   ├── initial-state.ts     # Default Cat & Robot sprites
+    │   ├── block-definitions.ts # Palette categories & templates
+    │   ├── create-block.ts      # Block factory
+    │   ├── block-utils.ts       # Display label helpers
+    │   ├── block-operations.ts  # Pure recursive insert/remove/move/update
+    │   └── __tests__/           # Unit tests (block-operations)
+    └── state/
+        ├── editor-context.tsx   # React Context provider
+        └── editor-reducer.ts    # Pure state reducer
+```
 
-### Other setup steps
+---
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Tech Stack
 
-## Learn more
+| Layer | Technology |
+| --- | --- |
+| Framework | Expo SDK 58, Expo Router, React Native 0.88, React Native Web |
+| Language | TypeScript (strict mode) |
+| Styling | Tailwind CSS v3 + NativeWind v4 |
+| Gestures & Motion | React Native Gesture Handler + React Native Reanimated |
+| State | React Context + `useReducer` (editor), local `usePlayback` rAF state (60fps animation) |
+| Testing | Node.js built-in test runner (`node --test`) |
+| Web Hosting | EAS Hosting |
 
-To learn more about developing your project with Expo, look at the following resources:
+---
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Getting Started
 
-## Join the community
+```bash
+npm install
+```
 
-Join our community of developers creating universal apps.
+Run on your target platform:
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+npm run web      # Desktop / mobile browser
+npm run android  # Android emulator or device
+npm run ios      # iOS simulator or device
+```
+
+### Verification & Tests
+
+```bash
+npm test            # Run all unit tests (28 tests across 9 suites)
+npx tsc --noEmit    # Strict TypeScript typecheck
+npm run lint        # ESLint (Expo + React Compiler rules)
+```
+
+### Deploy Web Build (EAS Hosting)
+
+```bash
+npx expo export -p web
+npx eas-cli@latest deploy --prod
+```
+
+---
+
+## Try the Collision Swap
+
+1. Select **Cat** (starts at `x: -80, y: 0, 90°`) and add:
+   - `Repeat 10 → Move 10`
+   - `Say "Hello" for 2s`
+2. Select **Robot** (starts at `x: 80, y: 0, 90°`) and add:
+   - `Repeat 10 → Move -10`
+   - `Think "Hmm" for 2s`
+3. Press **▶ Play**.
+4. Cat and Robot move toward each other, collide once near the center, flash amber with **`Collision! Animations swapped`**, exchange their entire animations from start to end, and execute each other's full movement and Looks sequences (`Robot` says `"Hello"`, `Cat` thinks `"Hmm"`).
+5. Press **↺ Reset** to return sprites to their start positions, or drag them anywhere on the Stage to test new starting layouts.
