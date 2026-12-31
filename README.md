@@ -161,6 +161,24 @@ npx eas-cli@latest deploy --prod
 
 ---
 
+## Development Notes: My Contributions & AI Assistance
+
+This project was built iteratively with AI used as a coding and verification assistant.
+
+**Designed & Built by Me**
+- Modular `src/features/editor/` architecture and Expo Router layout (`src/app/`).
+- Core TypeScript data model (discriminated-union blocks, recursive `Repeat`, sprites), `editorReducer`, `EditorContext`, `useEditor`, and recursive `block-operations.ts`.
+- Responsive desktop three-panel and mobile stacked layouts (`EditorScreen`, `EditorHeader`, `BlockPalette`, `Workspace`, `Stage`) and layout sizing decisions.
+- Initial Gesture Handler + Reanimated drag-and-drop design (`use-block-drag`, `DraggableBlock`).
+- Product & QA decisions: full start-to-end animation swap on collision, draggable sprites, negative-step movement debugging, and EAS/GitHub deployment setup.
+
+**Where AI Assisted**
+- Debugging Tailwind/NativeWind config paths, web `darkMode: "class"`, SSR hydration mismatch (`useSyncExternalStore`), React Native `0.88` ref types, and React Compiler ESLint rules.
+- Completing and refining the `requestAnimationFrame` engine (`coordinates.ts`, `interpreter.ts`, `animation.ts`, `use-playback.ts`), swept continuous collision detection (`collision.ts`), inline parameter inputs (`Block.tsx`), live drop indicator/click-guards, and `+not-found.tsx`.
+- Writing the 28 unit tests (`node --test`), recording the demo video with Playwright, and generating the summary PDF, README formatting, and Notion page.
+
+---
+
 ## Try the Collision Swap
 
 1. Select **Cat** (starts at `x: -80, y: 0, 90°`) and add:
