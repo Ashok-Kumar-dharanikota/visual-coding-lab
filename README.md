@@ -1,8 +1,10 @@
-# Scratch Studio — Visual Coding Lab
+# Animation Editor — Visual Coding Lab
 
-A Scratch-inspired visual programming environment built with **Expo**, **React Native**, **React Native Web**, **TypeScript**, **NativeWind**, **React Native Gesture Handler**, and **React Native Reanimated** for desktop browsers, Android, and iOS.
+A block-based visual animation editor built with **Expo**, **React Native**, **React Native Web**, **TypeScript**, **NativeWind**, **React Native Gesture Handler**, and **React Native Reanimated** for desktop browsers, Android, and iOS.
 
 > **Live Demo (Web):** [https://animation-editor.expo.app](https://animation-editor.expo.app)
+>
+> **Demo Video & Summary PDF (Google Drive):** [Animation Editor - Assignment](https://drive.google.com/drive/folders/1rXF7_IOxKyrYweapHCK7Wn1s9bzkNeJ7)
 >
 > **EAS Hosting Dashboard:** [https://expo.dev/projects/6b5c306c-341a-4836-aa40-b7d9a4aef7c1/hosting/deployments](https://expo.dev/projects/6b5c306c-341a-4836-aa40-b7d9a4aef7c1/hosting/deployments)
 >
@@ -10,9 +12,19 @@ A Scratch-inspired visual programming environment built with **Expo**, **React N
 
 ---
 
+## Demo Video
+
+- **Watch / Download:** [docs/demo/animation-editor-demo.mp4](docs/demo/animation-editor-demo.mp4) *(53s, 1280×720 H.264)*
+- **Project Summary PDF:** [docs/Animation-Editor-Summary.pdf](docs/Animation-Editor-Summary.pdf)
+- **Public Drive Folder (read-only):** [https://drive.google.com/drive/folders/1rXF7_IOxKyrYweapHCK7Wn1s9bzkNeJ7](https://drive.google.com/drive/folders/1rXF7_IOxKyrYweapHCK7Wn1s9bzkNeJ7)
+
+Covers drag-and-drop palette → workspace, nesting inside `Repeat`, inline editing (`Move 10 → -10`), tap-to-add & remove, independent multi-sprite programs, live collision full-animation swap, sprite dragging on Stage, `+ Sprite`, concurrent Play → Stop → Reset.
+
+---
+
 ## Preview
 
-![Scratch Studio desktop editor showing Blocks palette, Workspace with nested Repeat and Say blocks, and Stage with Cat and Robot exchanging animations on collision](docs/screenshots/scratch-studio-editor.png)
+![Animation Editor desktop layout showing Blocks palette, Workspace with nested Repeat and Say blocks, and Stage with Cat and Robot exchanging animations on collision](docs/screenshots/scratch-studio-editor.png)
 
 *Desktop three-panel layout: **Blocks** palette on the left, **Workspace** with editable nested `Repeat` / `Move` / `Say` blocks in the center, and the logical-coordinate **Stage** on the right displaying active speech/thought bubbles and the live collision swap counter (`1 swap`).*
 
@@ -36,7 +48,7 @@ A Scratch-inspired visual programming environment built with **Expo**, **React N
 ### Multiple Sprites & Interactive Stage
 - Create and select multiple sprites, each with its own independent block program.
 - Drag sprites directly on the Stage before playback (`Reset` returns sprites to editable start positions).
-- Scratch-style logical coordinate space (`480×360`, origin `(0, 0)` at center, `+Y` up, `90°` = right, `0°` = up, `-90°` = left, `180°` = down) scaled uniformly across desktop, tablet, and mobile viewports.
+- Logical coordinate space (`480×360`, origin `(0, 0)` at center, `+Y` up, `90°` = right, `0°` = up, `-90°` = left, `180°` = down) scaled uniformly across desktop, tablet, and mobile viewports.
 - Default sprites both start at `direction: 90°` so `Move +10` moves right (`+X`) and `Move -10` moves left (`-X`).
 - Simultaneous multi-sprite execution driven by a single `requestAnimationFrame` clock with **Play**, **Stop**, and **Reset**.
 
